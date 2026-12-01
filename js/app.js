@@ -366,6 +366,11 @@ async function generateInvite() {
     
     state.signaler.onAnswer = async (encryptedAnswerPayload, remotePeerId) => {
       try {
+        if (!state.pendingHostPeer) {
+          logToConsole(`Guest [${remotePeerId.substring(0, 8)}] joined via same invite; using encrypted relay.`);
+          elements.hostSignalingStatus.style.display = "none";
+          return;
+        }
         logToConsole(`Received answer from Guest [${remotePeerId.substring(0, 8)}]. Decrypting...`);
         const decryptedAnswerCode = await crypto.decryptWithHexKey(encryptedAnswerPayload, keyHex);
         
